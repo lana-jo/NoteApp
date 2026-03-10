@@ -1,27 +1,29 @@
 package id.agis.databaseinspectorsample.ui.detailnote
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProviders
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import id.agis.databaseinspectorsample.R
+import id.agis.databaseinspectorsample.databinding.ActivityDetailNoteBinding
 import id.agis.databaseinspectorsample.model.Note
 import id.agis.databaseinspectorsample.ui.updatenote.UpdateNoteActivity
 import id.agis.databaseinspectorsample.util.toast
 import id.agis.databaseinspectorsample.viewmodel.NotesViewModel
-import kotlinx.android.synthetic.main.activity_detail_note.*
 
 class DetailNoteActivity : AppCompatActivity() {
-    private val viewModel by lazy { ViewModelProviders.of(this).get(NotesViewModel::class.java) }
+    private lateinit var binding: ActivityDetailNoteBinding
+    private val viewModel: NotesViewModel by viewModels()
     lateinit var note: Note
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_detail_note)
+        binding = ActivityDetailNoteBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         val noteId = intent.getIntExtra("noteId", 0)
         viewModel.getNoteById(noteId)
@@ -29,9 +31,9 @@ class DetailNoteActivity : AppCompatActivity() {
     }
 
     private val observer = Observer { it: Note ->
-        tv_title.text = it.title
-        tv_note.text = it.note
-        tv_date.text = it.date
+        binding.tvTitle.text = it.title
+        binding.tvNote.text = it.note
+        binding.tvDate.text = it.date
         note = it
     }
 
