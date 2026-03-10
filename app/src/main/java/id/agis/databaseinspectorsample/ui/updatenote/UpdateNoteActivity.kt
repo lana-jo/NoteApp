@@ -1,37 +1,43 @@
 package id.agis.databaseinspectorsample.ui.updatenote
 
-import androidx.appcompat.app.AppCompatActivity
+import android.os.Build
 import android.os.Bundle
-import androidx.lifecycle.ViewModelProviders
-import id.agis.databaseinspectorsample.R
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import id.agis.databaseinspectorsample.databinding.ActivityUpdateNoteBinding
 import id.agis.databaseinspectorsample.model.Note
 import id.agis.databaseinspectorsample.util.toast
 import id.agis.databaseinspectorsample.viewmodel.NotesViewModel
-import kotlinx.android.synthetic.main.activity_update_note.*
 import java.text.SimpleDateFormat
 import java.util.*
 
 class UpdateNoteActivity : AppCompatActivity() {
-    private val viewModel by lazy { ViewModelProviders.of(this).get(NotesViewModel::class.java) }
+    private lateinit var binding: ActivityUpdateNoteBinding
+    private val viewModel: NotesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_update_note)
+        binding = ActivityUpdateNoteBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        var note = intent.getParcelableExtra<Note>("note")
-        note?.let {
-            ed_title.setText(it.title)
-            ed_note.setText(it.note)
+        var note = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra("note", Note::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra("note")
         }
-
+        note?.let {
+            binding.edTitle.setText(it.title)
+            binding.edNote.setText(it.note)
+        }
 
         val sdf = SimpleDateFormat("dd/M/yyyy hh:mm:ss", Locale.getDefault())
         val currentDate = sdf.format(Date())
 
-        btn_update.setOnClickListener {
-            note = Note(note.id, ed_title.text.toString(), ed_note.text.toString(), currentDate)
+        binding.btnUpdate.setOnClickListener {
+            note = Note(note?.id, binding.edTitle.text.toString(), binding.edNote.text.toString(), currentDate)
             note?.let {
-                viewModel.updateNote(note)
+                viewModel.updateNote(it)
             }
             toast("Note Berhasil Diupdate")
             finish()
